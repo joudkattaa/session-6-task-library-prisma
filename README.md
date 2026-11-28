@@ -39,11 +39,11 @@ of in-memory storage.
 
 4. Apply database migrations:
 
-   npx prisma migrate dev
+   npx prisma migrate dev --config prisma7.config.ts
 
 5. Generate Prisma Client:
 
-   npx prisma generate
+   npx prisma generate --config prisma7.config.ts
 
 6. Start the server:
 
