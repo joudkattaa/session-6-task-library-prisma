@@ -1,28 +1,51 @@
+
 import type { Request, Response } from "express";
 import * as bookService from "../services/book.service.js";
-import { createBookSchema, updateBookSchema } from "../schemas/book.schema.js";
+import {
+  createBookSchema,
+  updateBookSchema
+} from "../schemas/book.schema.js";
 
 type BookRequest = Request<{ id: string }>;
 
-export function getBooks(_req: Request, res: Response): void {
-  res.status(200).json({ data: bookService.getBooks() });
+export async function getBooks(
+  _req: Request,
+  res: Response
+): Promise<void> {
+  const books = await bookService.getBooks();
+  res.status(200).json({ data: books });
 }
 
-export function getBookById(req: BookRequest, res: Response): void {
-  res.status(200).json({ data: bookService.getBookById(req.params.id) });
+export async function getBookById(
+  req: BookRequest,
+  res: Response
+): Promise<void> {
+  const book = await bookService.getBookById(req.params.id);
+  res.status(200).json({ data: book });
 }
 
-export function createBook(req: Request, res: Response): void {
+export async function createBook(
+  req: Request,
+  res: Response
+): Promise<void> {
   const data = createBookSchema.parse(req.body);
-  res.status(201).json({ data: bookService.createBook(data) });
+  const book = await bookService.createBook(data);
+  res.status(201).json({ data: book });
 }
 
-export function updateBook(req: BookRequest, res: Response): void {
+export async function updateBook(
+  req: BookRequest,
+  res: Response
+): Promise<void> {
   const data = updateBookSchema.parse(req.body);
-  res.status(200).json({ data: bookService.updateBook(req.params.id, data) });
+  const book = await bookService.updateBook(req.params.id, data);
+  res.status(200).json({ data: book });
 }
 
-export function deleteBook(req: BookRequest, res: Response): void {
-  bookService.deleteBook(req.params.id);
+export async function deleteBook(
+  req: BookRequest,
+  res: Response
+): Promise<void> {
+  await bookService.deleteBook(req.params.id);
   res.status(204).send();
 }
