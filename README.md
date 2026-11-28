@@ -1,72 +1,112 @@
-# Session 4 Library API
 
-A beginner-friendly Express 5 and TypeScript REST API. Books live in an in-memory
-array and are lost when the server restarts. No database is required.
+# Library Book Management API — Session 6
 
-## Run locally
+## Project Overview
 
-Verification was performed using Node.js `v24.13.0`.
+An upgraded Library Book Management REST API from
+Session 4, using Prisma ORM and PostgreSQL instead
+of in-memory storage.
 
-1. Run `npm install`.
-2. Copy `.env.example` to `.env` and set `PORT` (default: `3000`).
-3. Run `npm run dev`, or run `npm run build` followed by `npm start`.
+## Technologies
 
-PORT must contain an integer from 1 to 65535. Invalid values prevent startup.
-On Windows, use `npm.cmd` if PowerShell blocks `npm.ps1`.
+- Node.js
+- TypeScript
+- Express 5
+- PostgreSQL
+- Prisma ORM 7
+- Zod
+- Postman
 
-## Endpoints
+## Features
 
-| Method | Path | Result |
-| --- | --- | --- |
-| GET | `/health` | 200, `{ "status": "ok" }` |
-| GET | `/api/books` | 200, all books |
-| GET | `/api/books/:id` | 200, one book |
-| POST | `/api/books` | 201, created book |
-| PATCH | `/api/books/:id` | 200, updated book |
-| DELETE | `/api/books/:id` | 204, no response body |
+- Persistent database storage
+- Type-safe CRUD operations
+- Request validation using Zod
+- Centralized error handling
+- Layered architecture
+- Asynchronous database operations
+- Preserved API contract from Session 4
 
-POST requires all four fields:
+## Project Setup
 
-```json
-{
-  "title": "The Hobbit",
-  "author": "J. R. R. Tolkien",
-  "genre": "Fantasy",
-  "available": true
-}
-```
+1. Install dependencies:
 
-The server generates a UUID `id`. PATCH accepts one or more of the same four
-fields. Text is trimmed and must not be blank. `available` must be a boolean.
-Unknown fields, invalid bodies, and empty PATCH requests return 400. Missing books
-and unknown routes return 404. JSON request bodies exceeding the default 100 KB
-limit return 413 with `{ "error": { "message": "Invalid request body" } }`.
-Unexpected errors return 500 without internal details.
+   npm install
 
-Book responses use `{ "data": ... }`; errors use
-`{ "error": { "message": "..." } }`, with `details` for schema validation errors.
+2. Create a PostgreSQL database named library_db.
 
-## Structure and checks
+3. Create a .env file and configure DATABASE_URL.
 
-Routes connect URLs to controllers; controllers validate input and send responses;
-services manage the in-memory array. `app.ts` configures middleware and routes;
-`server.ts` reads the validated port and starts listening. Request logging runs
-before routes, and centralized error handling runs last.
+4. Apply database migrations:
 
-Run `npm run typecheck`, `npm run build`, and `npm test`. Tests start the app on
-an automatically assigned local port and make real HTTP requests with Node's
-built-in test runner and fetch.
+   npx prisma migrate dev
 
-## Manual Postman verification
+5. Generate Prisma Client:
 
-The project author successfully completed all eight manual Postman checks,
-covering all five CRUD endpoints, the health endpoint, invalid requests (400),
-and missing books (404). Adding multiple books was also tested successfully.
-Storage remains in memory only; books are lost when the server restarts.
+   npx prisma generate
 
-## AI Assistance
+6. Start the server:
 
-AI assisted with implementing the API, writing and running automated HTTP tests,
-and reviewing the code and documentation. Verification consisted of automated
-typecheck, build, tests, and Git diff checks. The project author separately
-performed the successful manual Postman verification described above.
+   npm run dev
+
+Server URL: http://localhost:3000
+
+## API Endpoints
+
+| Method | Endpoint | Description | Status |
+|--------|----------|-------------|--------|
+| GET | /api/books | Get all books | 200 |
+| GET | /api/books/:id | Get a book | 200 |
+| POST | /api/books | Create a book | 201 |
+| PATCH | /api/books/:id | Update a book | 200 |
+| DELETE | /api/books/:id | Delete a book | 204 |
+
+## Database Model
+
+The Book model contains:
+
+- id: String (UUID)
+- title: String
+- author: String
+- genre: String
+- available: Boolean
+
+## Testing and Verification
+
+All CRUD endpoints were tested using Postman.
+
+- GET all books: Passed
+- GET book by ID: Passed
+- POST create book: Passed
+- PATCH update book: Passed
+- DELETE book: Passed
+- Invalid request validation (400): Passed
+- Book not found (404): Passed
+- Data persistence after server restart: Passed
+- TypeScript typecheck: Passed
+- Project build: Passed
+
+## AI Usage and Verification
+
+ChatGPT was used to assist with:
+
+- Prisma installation and configuration.
+- Database schema and migration setup.
+- Troubleshooting PostgreSQL authentication.
+- Refactoring in-memory CRUD operations.
+- Updating controllers with async/await.
+- Preparing API testing scenarios.
+- Reviewing and documenting the implementation.
+
+The AI-generated suggestions were verified manually
+using TypeScript typecheck, project build, Prisma
+migrations, and Postman endpoint testing.
+
+Data persistence was verified by restarting the server
+and retrieving existing books from PostgreSQL.
+
+## Author
+
+Joud Kattaa
+
+Session 6 — Backend Development Assignment
